@@ -70,8 +70,14 @@ p { margin: 0 0 1em; }
 .site-header .bar { display: flex; align-items: stretch; justify-content: space-between; min-height: 76px; gap: 18px; }
 .brand { display: flex; align-items: center; gap: 14px; text-decoration: none; padding: 8px 0; }
 .brand img { height: 56px; width: auto; }
-.brand-txt { font-family: var(--narrow); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; line-height: 1.25; color: #c9c6bf; display: none; }
-@media (min-width: 1240px) { .brand-txt { display: block; } }
+.brand-txt { font-family: var(--display); font-weight: 800; font-size: 19px; letter-spacing: .02em; text-transform: uppercase; line-height: 1; color: var(--white); display: block; white-space: nowrap; }
+@media (min-width: 981px) and (max-width: 1239px) {
+  .brand { gap: 10px; }
+  .brand img { height: 46px; }
+  .brand-txt { font-size: 14px; }
+  .nav a { letter-spacing: .04em; padding: 10px 6px; }
+  .nav a::after { left: 6px; right: 6px; }
+}
 .nav { display: flex; align-items: center; }
 .nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 2px; }
 .nav a {
@@ -101,7 +107,9 @@ p { margin: 0 0 1em; }
 @media (max-width: 980px) {
   .call-tag { display: none; }
   .menu-btn { display: flex; }
+  .brand { gap: 12px; }
   .brand img { height: 48px; }
+  .brand-txt { font-size: 16px; }
   .nav {
     position: fixed; inset: 80px 0 0 0; background: var(--ink); display: block; padding: 28px var(--gutter);
     transform: translateY(-110%); transition: transform .35s ease; z-index: 49; overflow-y: auto;
@@ -115,6 +123,11 @@ p { margin: 0 0 1em; }
   .nav .nav-call { display: block; margin-top: 22px; background: var(--yellow); color: var(--ink); text-align: center; padding: 16px; font-family: var(--display); font-weight: 900; font-size: 30px; text-decoration: none; border-radius: 6px; }
 }
 @media (min-width: 981px) { .nav .nav-call { display: none; } }
+@media (max-width: 400px) {
+  .brand { gap: 8px; }
+  .brand img { height: 40px; }
+  .brand-txt { font-size: 13px; }
+}
 
 /* ---------- Grade rod (scroll tracker) ---------- */
 .rod { display: none; }
