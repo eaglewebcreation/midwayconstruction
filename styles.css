@@ -71,13 +71,6 @@ p { margin: 0 0 1em; }
 .brand { display: flex; align-items: center; gap: 14px; text-decoration: none; padding: 8px 0; }
 .brand img { height: 56px; width: auto; }
 .brand-txt { font-family: var(--display); font-weight: 800; font-size: 19px; letter-spacing: .02em; text-transform: uppercase; line-height: 1; color: var(--white); display: block; white-space: nowrap; }
-@media (min-width: 981px) and (max-width: 1239px) {
-  .brand { gap: 10px; }
-  .brand img { height: 46px; }
-  .brand-txt { font-size: 14px; }
-  .nav a { letter-spacing: .04em; padding: 10px 6px; }
-  .nav a::after { left: 6px; right: 6px; }
-}
 .nav { display: flex; align-items: center; }
 .nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 2px; }
 .nav a {
@@ -87,6 +80,13 @@ p { margin: 0 0 1em; }
 .nav a::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 4px; height: 3px; background: var(--yellow); transform: scaleX(0); transform-origin: left; transition: transform .25s; }
 .nav a:hover::after, .nav a[aria-current="page"]::after { transform: scaleX(1); }
 .nav a[aria-current="page"] { color: var(--yellow); }
+@media (min-width: 981px) and (max-width: 1239px) {
+  .brand { gap: 10px; }
+  .brand img { height: 46px; }
+  .brand-txt { font-size: 14px; }
+  .nav a { letter-spacing: .04em; padding: 10px 6px; }
+  .nav a::after { left: 6px; right: 6px; }
+}
 .call-tag {
   display: flex; flex-direction: column; justify-content: center; text-decoration: none;
   background: var(--yellow); color: var(--ink); padding: 8px 26px 8px 38px; margin-right: calc(var(--gutter) * -1);
