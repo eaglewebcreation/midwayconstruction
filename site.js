@@ -27,19 +27,6 @@
     });
   }
 
-  /* ---- floating dial (phones) ---- */
-  var dial = $(".dial");
-  if (dial) {
-    var dBtn = $("button", dial);
-    dBtn.addEventListener("click", function () {
-      var open = dial.classList.toggle("open");
-      dBtn.setAttribute("aria-expanded", open ? "true" : "false");
-    });
-    document.addEventListener("click", function (e) {
-      if (!dial.contains(e.target)) { dial.classList.remove("open"); dBtn.setAttribute("aria-expanded", "false"); }
-    });
-  }
-
   /* ---- grade rod + hazard progress ---- */
   var rod = $(".rod"), receiver = rod && $(".receiver", rod), reading = rod && $(".reading", rod);
   var prog = $(".hazard-progress");
