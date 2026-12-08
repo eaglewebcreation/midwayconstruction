@@ -350,18 +350,39 @@
     });
   }
 
-  /* ---- estimate form: preview only, sends nothing ---- */
+  /* ---- estimate form: emails Pete through /estimate.php ---- */
   var form = $("#estimate-form");
   if (form) {
+    var note = $(".notice", form.parentNode), sendBtn = $('button[type="submit"]', form), btnText = sendBtn ? sendBtn.textContent : "";
+    var tField = form.querySelector('input[name="t"]'), loadedAt = Date.now();
+    var say = function (ok, msg) {
+      note.className = "notice show " + (ok ? "ok" : "err");
+      note.innerHTML = "";
+      note.appendChild(document.createTextNode(msg + " "));
+      if (!ok) { var a = document.createElement("a"); a.href = "tel:+13072540578"; a.textContent = "Call or text 307-254-0578"; note.appendChild(a); }
+      note.focus();
+    };
     try {
-      var q = new URLSearchParams(location.search).get("needs");
-      if (q) q.split(",").forEach(function (v) { var c = form.querySelector('input[name="needs"][value="' + v.replace(/[^a-z-]/g, "") + '"]'); if (c) c.checked = true; });
+      var params = new URLSearchParams(location.search), q = params.get("needs");
+      if (q) q.split(",").forEach(function (v) { var c = form.querySelector('input[name="needs[]"][value="' + v.replace(/[^a-z-]/g, "") + '"]'); if (c) c.checked = true; });
+      if (params.get("sent")) say(true, "Thanks, it's on its way to Pete. He'll get back to you soon.");
+      else if (params.get("error")) say(false, "Sorry, that didn't go through.");
     } catch (e) { /* old browser, skip prefill */ }
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var n = $(".notice", form.parentNode);
-      n.classList.add("show");
-      n.focus();
+      var name = form.elements.name, phone = form.elements.phone;
+      if (!name.value.trim() || !phone.value.trim()) { say(false, "Please add your name and phone number."); (name.value.trim() ? phone : name).focus(); return; }
+      if (tField) tField.value = Date.now() - loadedAt;
+      if (!window.fetch || !window.FormData) { form.submit(); return; }
+      sendBtn.disabled = true; sendBtn.textContent = "Sending...";
+      fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
+        .then(function (r) { return r.json().catch(function () { return { ok: false, message: "Sorry, that didn't go through." }; }); })
+        .then(function (d) {
+          if (d.ok) { form.reset(); loadedAt = Date.now(); say(true, d.message); }
+          else say(false, d.message || "Sorry, that didn't go through.");
+        })
+        .catch(function () { say(false, "Sorry, that didn't go through. Check your connection."); })
+        .then(function () { sendBtn.disabled = false; sendBtn.textContent = btnText; });
     });
   }
 
