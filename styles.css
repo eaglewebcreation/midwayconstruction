@@ -229,7 +229,7 @@ p { margin: 0 0 1em; }
 .xsvg-wrap { grid-area: draw; }
 .xs-bar { grid-area: bar; }
 .xs-stage .panel { grid-area: panel; }
-.xsec.scrub .xs-track { height: calc(100vh - var(--hdr, 80px) + 300vh); height: calc(100svh - var(--hdr, 80px) + 300svh); }
+.xsec.scrub .xs-track { height: calc(100vh - var(--hdr, 80px) + 260vh); height: calc(100svh - var(--hdr, 80px) + 260svh); }
 .xsec.scrub .xs-pin { position: sticky; top: var(--hdr, 80px); height: calc(100vh - var(--hdr, 80px)); height: calc(100svh - var(--hdr, 80px)); display: flex; align-items: center; }
 .xsec.scrub { padding-bottom: 0; }
 .xsvg { width: 100%; height: auto; display: block; overflow: visible; max-height: 52vh; }
@@ -246,12 +246,12 @@ p { margin: 0 0 1em; }
 .xsec-note { font-family: var(--narrow); color: #8d897f; font-size: 13px; letter-spacing: .08em; margin: 8px 0 0; }
 /* the bar: rail, fill and thumb sit over the centers of the six stops */
 .xs-bar { position: relative; touch-action: pan-y; }
-.xs-rail { position: absolute; left: calc(100% / 12); right: calc(100% / 12); top: 0; height: 10px; border-radius: 6px; background: var(--ink-3); cursor: pointer; }
+.xs-rail { position: absolute; left: calc(100% / 10); right: calc(100% / 10); top: 0; height: 10px; border-radius: 6px; background: var(--ink-3); cursor: pointer; }
 .xs-rail::before { content: ""; position: absolute; inset: -14px 0; }
 .xs-fill { position: absolute; inset: 0; border-radius: 6px; background: repeating-linear-gradient(-45deg, var(--yellow) 0 12px, var(--yellow-deep) 12px 24px); transform-origin: left; transform: scaleX(0); }
 .xs-thumb { position: absolute; top: 50%; left: 0; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: var(--yellow); border: 4px solid var(--ink); box-shadow: 0 0 0 2px var(--yellow), 0 4px 14px rgba(0,0,0,.5); cursor: grab; }
 .xs-bar.dragging .xs-thumb { cursor: grabbing; }
-.xs-stops { list-style: none; margin: 0; padding: 26px 0 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.xs-stops { list-style: none; margin: 0; padding: 26px 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .xs-stops li { display: flex; justify-content: center; }
 .xs-stops button { background: none; border: 0; color: #77736b; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; font-family: var(--display); font-weight: 800; font-size: 20px; line-height: 1.05; text-transform: uppercase; letter-spacing: .02em; text-align: center; transition: color .25s; }
 .xs-stops button .n { font-family: var(--narrow); font-size: 13px; letter-spacing: .14em; font-weight: 700; }
