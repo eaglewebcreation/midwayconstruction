@@ -265,13 +265,15 @@ p { margin: 0 0 1em; }
 .xsec.building .xsvg .rise.d5 { transition-delay: .9s; } .xsec.building .xsvg .rise.d6 { transition-delay: 1.1s; }
 .xsec-note { font-family: var(--narrow); color: #8d897f; font-size: 13px; letter-spacing: .08em; margin-top: 10px; }
 @media (max-width: 980px) {
-  .xsec-head, .xsec-body { grid-template-columns: 1fr; }
+  .xsec-head, .xsec-body { grid-template-columns: minmax(0, 1fr); }
+  .xsec-body > * { min-width: 0; }
   .xsvg-wrap { order: -1; }
-  .steps { display: flex; overflow-x: auto; border-left: 0; border-bottom: 3px solid var(--ink-3); gap: 4px; scrollbar-width: none; }
+  .steps { display: flex; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; border-left: 0; border-bottom: 3px solid var(--ink-3); gap: 4px; scrollbar-width: none; }
+  .steps::-webkit-scrollbar { display: none; }
   .steps li { flex: 0 0 auto; }
   .steps button { grid-template-columns: auto; padding: 8px 14px; font-size: 22px; }
   .steps button .n { display: none; }
-  .steps button::before { left: 0; right: 0; top: auto; bottom: -3px; height: 3px; width: auto; transform: scaleX(0); }
+  .steps button::before { left: 0; right: 0; top: auto; bottom: 0; height: 3px; width: auto; transform: scaleX(0); }
   .steps button[aria-selected="true"]::before { transform: none; }
   .steps button .timer { display: none; }
 }
@@ -319,7 +321,7 @@ p { margin: 0 0 1em; }
 .strip-ctrl { display: flex; gap: 10px; }
 .strip-ctrl button { width: 54px; height: 54px; border-radius: 50%; border: 2.5px solid var(--ink); background: transparent; display: grid; place-items: center; transition: background .2s; }
 .strip-ctrl button:hover { background: var(--yellow); }
-.strip { scroll-padding-left: calc(var(--gutter) + var(--rod-space)); display: flex; gap: 26px; overflow-x: auto; scroll-snap-type: x proximity; padding: 20px var(--gutter) 40px calc(var(--gutter) + var(--rod-space)); cursor: grab; scrollbar-width: none; }
+.strip { scroll-padding-left: calc(var(--gutter) + var(--rod-space)); display: flex; gap: 26px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding: 20px var(--gutter) 40px calc(var(--gutter) + var(--rod-space)); cursor: grab; scrollbar-width: none; }
 .strip::-webkit-scrollbar { display: none; }
 .strip.dragging { cursor: grabbing; scroll-snap-type: none; }
 .strip.dragging * { pointer-events: none; }
