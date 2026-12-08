@@ -278,6 +278,9 @@
     }, { rootMargin: "-40% 0px -55% 0px" });
     $$(".svc[id]").forEach(function (s) { jo.observe(s); });
   }
+  /* on a single service page, keep its tab in view in the bar */
+  var jcur = jump && $("a.on", jump);
+  if (jcur) { var jul = jcur.closest("ul"); jul.scrollLeft = Math.max(0, jcur.offsetLeft - 20); }
 
   /* ---- gallery filters + lightbox ---- */
   var gal = $(".gallery");

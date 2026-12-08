@@ -10,8 +10,14 @@ RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !https
 RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
 
-# The trampolines page was folded into Services; send old links to Our Work
-RewriteRule ^in-ground-trampolines(\.html)?/?$ https://%{HTTP_HOST}/work [R=301,L]
+# The old trampolines page now lives under Services
+RewriteRule ^in-ground-trampolines(\.html)?/?$ https://%{HTTP_HOST}/services/trampolines [R=301,L]
+
+# One page per service: /services/excavation is served from svc/excavation.html
+RewriteCond %{THE_REQUEST} \s/+svc/([a-z-]+)(\.html)?[\s?] [NC]
+RewriteRule ^ https://%{HTTP_HOST}/services/%1 [R=301,L]
+RewriteCond %{DOCUMENT_ROOT}/svc/$1.html -f
+RewriteRule ^services/([a-z-]+)/?$ svc/$1.html [L]
 
 # Clean page addresses: /index.html goes to /, and /services.html goes to /services
 RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]

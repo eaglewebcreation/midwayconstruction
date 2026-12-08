@@ -9,13 +9,13 @@
 - Service area and common questions: https://midway.eaglewebcreation.com/faq
 
 ## Services
-- [Excavation, sub-grade and site prep](https://midway.eaglewebcreation.com/services#excavation)
-- [Utility installation: water, sewer and power lines](https://midway.eaglewebcreation.com/services#utilities)
-- [Foundations and concrete: slabs, power-troweled flatwork, stamped and decorative concrete, raised patios](https://midway.eaglewebcreation.com/services#concrete)
-- [Metal and wood shop construction, start to finish](https://midway.eaglewebcreation.com/services#shops)
-- [Roads and driveways](https://midway.eaglewebcreation.com/services#roads-driveways)
-- [Finish work](https://midway.eaglewebcreation.com/services#finish-work)
-- [In-ground trampoline installation](https://midway.eaglewebcreation.com/services#trampolines)
+- [Excavation, sub-grade and site prep](https://midway.eaglewebcreation.com/services/excavation)
+- [Utility installation: water, sewer and power lines](https://midway.eaglewebcreation.com/services/utilities)
+- [Foundations and concrete: slabs, power-troweled flatwork, stamped and decorative concrete, raised patios](https://midway.eaglewebcreation.com/services/concrete)
+- [Metal and wood shop construction, start to finish](https://midway.eaglewebcreation.com/services/shops)
+- [Roads and driveways](https://midway.eaglewebcreation.com/services/roads-driveways)
+- [Finish work](https://midway.eaglewebcreation.com/services/finish-work)
+- [In-ground trampoline installation](https://midway.eaglewebcreation.com/services/trampolines)
 
 ## Pages
 - [Home](https://midway.eaglewebcreation.com/)

@@ -572,3 +572,33 @@ fieldset.field { border: 0; padding: 0; margin: 16px 0 0; }
   .reveal { opacity: 1; transform: none; }
   .tape-track { animation: none; }
 }
+
+/* ---- services hub cards + one page per service ---- */
+.svc-index-sec { background: #eeece7; }
+.svc-index { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 26px; }
+.svc-card { display: flex; flex-direction: column; text-decoration: none; color: var(--ink); background: var(--white); border: 3px solid var(--ink); border-radius: 8px; overflow: hidden; box-shadow: 6px 6px 0 var(--ink); transition: transform .2s ease, box-shadow .2s ease; }
+.svc-card:hover, .svc-card:focus-visible { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 var(--ink); }
+.svc-card figure { margin: 0; border-bottom: 3px solid var(--ink); }
+.svc-card img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }
+.svc-card .sc-body { padding: 20px 22px 24px; display: flex; flex-direction: column; flex: 1; }
+.svc-card .sc-num { font-family: var(--display); font-weight: 900; font-size: 34px; line-height: 1; }
+.svc-card .sc-num small { font-family: var(--narrow); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; margin-left: 6px; opacity: .7; }
+.svc-card h2 { font-size: clamp(28px, 2.6vw, 36px); margin: 10px 0 10px; }
+.svc-card p { margin: 0 0 18px; opacity: .85; }
+.svc-card .sc-more { margin-top: auto; font-family: var(--narrow); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-size: 14px; border-top: 2px solid var(--yellow); padding-top: 12px; }
+.svc-card.dirt .sc-num { color: var(--dirt-2); }
+.svc-head .stake b a { color: inherit; text-decoration: none; }
+.svc-head .stake b a:hover { text-decoration: underline; }
+.svc-strip .strip-row.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 980px) { .svc-strip .strip-row.n3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.svc-pager { background: var(--yellow); border-top: 3px solid var(--ink); border-bottom: 3px solid var(--ink); }
+.svc-pager .wrap { display: grid; grid-template-columns: 1fr 1fr; }
+.svc-pager a { display: block; padding: 26px 0; text-decoration: none; color: var(--ink); }
+.svc-pager a.prev { padding-right: 20px; }
+.svc-pager a.next { text-align: right; border-left: 3px solid var(--ink); padding-left: 20px; }
+.svc-pager small { display: block; font-family: var(--narrow); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: 13px; margin-bottom: 6px; }
+.svc-pager b { font-family: var(--display); font-weight: 900; font-size: clamp(24px, 3vw, 40px); line-height: 1; text-transform: uppercase; }
+.svc-pager a.prev b::before { content: "\2190  "; }
+.svc-pager a.next b::after { content: "  \2192"; }
+.svc-pager a:hover b { text-decoration: underline; }
+@media (max-width: 640px) { .svc-pager .wrap { grid-template-columns: 1fr; } .svc-pager a.next { border-left: 0; border-top: 3px solid var(--ink); padding-left: 0; text-align: left; } }
