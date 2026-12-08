@@ -426,6 +426,13 @@ p { margin: 0 0 1em; }
 .svc.fin { background: var(--white); }
 .svc.grass { background: #e7ecd9; }
 .svc .btn { font-size: 21px; }
+.svc-strip { margin: 46px 0 0 160px; }
+.svc-strip .strip-label { font-family: var(--narrow); font-weight: 700; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 14px; opacity: .8; }
+.svc-strip .strip-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.svc-strip figure { margin: 0; }
+.svc-strip img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 6px; box-shadow: 0 12px 26px rgba(0,0,0,.2); }
+.svc-strip figcaption { font-family: var(--narrow); font-size: 13px; letter-spacing: .06em; margin-top: 8px; opacity: .75; }
+@media (max-width: 980px) { .svc-strip { margin-left: 0; } .svc-strip .strip-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .svc.steel .btn, .svc.sub .btn { background: var(--yellow); color: var(--ink); }
 .jump { position: sticky; top: 80px; z-index: 30; background: var(--yellow); border-bottom: 3px solid var(--ink); }
 .jump ul { list-style: none; margin: 0; padding: 0 var(--gutter) 0 calc(var(--gutter) + var(--rod-space)); display: flex; overflow-x: auto; scrollbar-width: none; }
