@@ -94,7 +94,7 @@
     var fill = $(".xs-fill", xsec), thumb = $(".xs-thumb", xsec);
     var hdrEl = $(".site-header");
     var pImg = $("img", panel), pTitle = $("h3", panel), pText = $("p", panel), pLink = $("a", panel);
-    var N = tabs.length, current = -1, ticking = false, hdr = 80;
+    var N = tabs.length, current = -1, xTick = false, hdr = 80;
     var lyrs = [];
     $$(".lyr", svg).forEach(function (l) { lyrs[parseInt(l.getAttribute("data-step"), 10)] = l; });
     var srcs = tabs.map(function (t) { return t.getAttribute("data-img").replace(/\.jpg$/, ".webp"); });
@@ -127,7 +127,7 @@
       return span > 0 ? clamp((hdr - r.top) / span) : 1;
     }
     function render() {
-      ticking = false;
+      xTick = false;
       var p = progress(), u = p * (N - 1);
       fill.style.transform = "scaleX(" + p + ")";
       thumb.style.left = (p * 100) + "%";
@@ -140,7 +140,7 @@
       });
       setStep(Math.min(N - 1, Math.round(u)));
     }
-    function queue() { if (!ticking) { ticking = true; requestAnimationFrame(render); } }
+    function queue() { if (!xTick) { xTick = true; requestAnimationFrame(render); } }
     function measure() {
       hdr = hdrEl ? hdrEl.offsetHeight : 80;
       xsec.style.setProperty("--hdr", hdr + "px");
@@ -151,14 +151,14 @@
       return window.pageYOffset + r.top - hdr + p * (r.height - pin.offsetHeight);
     }
     var rootEl = document.documentElement;
-    function jump(y, smooth) {
+    function xsJump(y, smooth) {
       if (smooth && !reduce) { window.scrollTo({ top: y, behavior: "smooth" }); return; }
       var prev = rootEl.style.scrollBehavior;
       rootEl.style.scrollBehavior = "auto";
       window.scrollTo(0, y);
       rootEl.style.scrollBehavior = prev;
     }
-    function goTo(i, smooth) { jump(Math.round(yFor(i / (N - 1))) + 1, smooth); }
+    function goTo(i, smooth) { xsJump(Math.round(yFor(i / (N - 1))) + 1, smooth); }
     xsec.classList.add("scrub");
     measure();
     window.addEventListener("scroll", queue, { passive: true });
@@ -178,7 +178,7 @@
     var dragging = false;
     function scrubTo(x) {
       var r = rail.getBoundingClientRect();
-      jump(Math.round(yFor(clamp((x - r.left) / r.width))), false);
+      xsJump(Math.round(yFor(clamp((x - r.left) / r.width))), false);
     }
     rail.addEventListener("pointerdown", function (e) {
       dragging = true; bar.classList.add("dragging");
