@@ -602,3 +602,4 @@ fieldset.field { border: 0; padding: 0; margin: 16px 0 0; }
 .svc-pager a.next b::after { content: "  \2192"; }
 .svc-pager a:hover b { text-decoration: underline; }
 @media (max-width: 640px) { .svc-pager .wrap { grid-template-columns: 1fr; } .svc-pager a.next { border-left: 0; border-top: 3px solid var(--ink); padding-left: 0; text-align: left; } }
+.svc-head .stake b { padding-right: 28px; clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%); }
