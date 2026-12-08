@@ -198,6 +198,7 @@ p { margin: 0 0 1em; }
   .hero-photo { order: -1; height: 46vh; min-height: 260px; clip-path: polygon(0 0, 100% 0, 100% 86%, 0 100%); }
   @keyframes dig { from { clip-path: polygon(0 0, 100% 0, 100% 0, 0 0); } }
   .hero-copy { padding-top: 18px; }
+  .hero-photo .cap { bottom: calc(14% + 10px); }
 }
 
 /* hazard tape marquee */
