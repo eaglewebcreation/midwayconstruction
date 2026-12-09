@@ -70,18 +70,16 @@
     revealEls.forEach(function (el) { el.classList.add("in"); });
   }
 
-  /* ---- cross-section: page scroll moves the bar and builds the drawing ---- */
+  /* ---- cross-section: only the slider builds the drawing; page scroll leaves it alone ---- */
   var xsec = $(".xsec");
   if (xsec) {
     var svg = $(".xsvg", xsec);
     var tabs = $$(".xs-stops button", xsec);
     var panel = $(".panel", xsec);
-    var track = $(".xs-track", xsec), pin = $(".xs-pin", xsec);
     var bar = $(".xs-bar", xsec), rail = $(".xs-rail", xsec);
     var fill = $(".xs-fill", xsec), thumb = $(".xs-thumb", xsec);
-    var hdrEl = $(".site-header");
     var pImg = $("img", panel), pTitle = $("h3", panel), pText = $("p", panel), pLink = $("a", panel);
-    var N = tabs.length, current = -1, xTick = false, hdr = 80;
+    var N = tabs.length, current = -1, pos = 0, anim = null;
     var lyrs = [];
     $$(".lyr", svg).forEach(function (l) { lyrs[parseInt(l.getAttribute("data-step"), 10)] = l; });
     var srcs = tabs.map(function (t) { return t.getAttribute("data-img").replace(/\.jpg$/, ".webp"); });
@@ -108,14 +106,10 @@
       pLink.textContent = t.getAttribute("data-link");
     }
     function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
-    function progress() {
-      var r = track.getBoundingClientRect();
-      var span = r.height - pin.offsetHeight;
-      return span > 0 ? clamp((hdr - r.top) / span) : 1;
-    }
-    function render() {
-      xTick = false;
-      var p = progress(), u = p * (N - 1);
+    /* p runs 0 to 1 along the slider */
+    function render(p) {
+      pos = p;
+      var u = p * (N - 1);
       fill.style.transform = "scaleX(" + p + ")";
       thumb.style.left = (p * 100) + "%";
       lyrs.forEach(function (l, k) {
@@ -127,65 +121,63 @@
       });
       setStep(Math.min(N - 1, Math.round(u)));
     }
-    function queue() { if (!xTick) { xTick = true; requestAnimationFrame(render); } }
-    function measure() {
-      hdr = hdrEl ? hdrEl.offsetHeight : 80;
-      xsec.style.setProperty("--hdr", hdr + "px");
-      queue();
+    function stopAnim() { if (anim) { cancelAnimationFrame(anim); anim = null; } }
+    /* glide the slider to a point, used by the step buttons and after a drag lets go */
+    function glide(to) {
+      stopAnim();
+      var from = pos;
+      if (reduce || Math.abs(to - from) < 0.001) { render(to); return; }
+      var t0 = null, dur = 260 + Math.abs(to - from) * 700;
+      function step(ts) {
+        if (t0 === null) t0 = ts;
+        var k = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        render(from + (to - from) * e);
+        anim = k < 1 ? requestAnimationFrame(step) : null;
+      }
+      anim = requestAnimationFrame(step);
     }
-    function yFor(p) {
-      var r = track.getBoundingClientRect();
-      return window.pageYOffset + r.top - hdr + p * (r.height - pin.offsetHeight);
-    }
-    var rootEl = document.documentElement;
-    function xsJump(y, smooth) {
-      if (smooth && !reduce) { window.scrollTo({ top: y, behavior: "smooth" }); return; }
-      var prev = rootEl.style.scrollBehavior;
-      rootEl.style.scrollBehavior = "auto";
-      window.scrollTo(0, y);
-      rootEl.style.scrollBehavior = prev;
-    }
-    function goTo(i, smooth) { xsJump(Math.round(yFor(i / (N - 1))) + 1, smooth); }
-    xsec.classList.add("scrub");
-    measure();
-    window.addEventListener("scroll", queue, { passive: true });
-    window.addEventListener("resize", measure);
-    window.addEventListener("load", measure);
+    function used() { if (!bar.classList.contains("used")) bar.classList.add("used"); }
+    function goTo(i) { used(); glide(i / (N - 1)); }
+    render(0);
     tabs.forEach(function (b, i) {
-      b.addEventListener("click", function () { goTo(i, true); });
+      b.addEventListener("click", function () { goTo(i); });
       b.addEventListener("keydown", function (e) {
         var n = null;
         if (e.key === "ArrowRight" || e.key === "ArrowDown") n = Math.min(N - 1, i + 1);
         if (e.key === "ArrowLeft" || e.key === "ArrowUp") n = Math.max(0, i - 1);
-        if (n !== null) { e.preventDefault(); goTo(n, true); tabs[n].focus(); }
+        if (e.key === "Home") n = 0;
+        if (e.key === "End") n = N - 1;
+        if (n !== null) { e.preventDefault(); goTo(n); tabs[n].focus(); }
       });
     });
-    lyrs.forEach(function (l, k) { l.addEventListener("click", function () { goTo(k, true); }); });
-    /* drag the thumb or press the rail to scrub */
+    lyrs.forEach(function (l, k) { l.addEventListener("click", function () { goTo(k); }); });
+    /* drag the handle or press the rail; letting go settles on the nearest step */
     var dragging = false;
-    function scrubTo(x) {
+    function dragTo(x) {
       var r = rail.getBoundingClientRect();
-      xsJump(Math.round(yFor(clamp((x - r.left) / r.width))), false);
+      render(clamp((x - r.left) / r.width));
     }
     rail.addEventListener("pointerdown", function (e) {
+      stopAnim(); used(); preload();
       dragging = true; bar.classList.add("dragging");
       try { rail.setPointerCapture(e.pointerId); } catch (err) {}
-      scrubTo(e.clientX); e.preventDefault();
+      dragTo(e.clientX); e.preventDefault();
     });
-    rail.addEventListener("pointermove", function (e) { if (dragging) scrubTo(e.clientX); });
-    function endDrag() { dragging = false; bar.classList.remove("dragging"); }
+    rail.addEventListener("pointermove", function (e) { if (dragging) dragTo(e.clientX); });
+    function endDrag() {
+      if (!dragging) return;
+      dragging = false; bar.classList.remove("dragging");
+      glide(Math.round(pos * (N - 1)) / (N - 1));
+    }
     rail.addEventListener("pointerup", endDrag);
     rail.addEventListener("pointercancel", endDrag);
+    rail.addEventListener("lostpointercapture", endDrag);
     if ("IntersectionObserver" in window) {
       var po = new IntersectionObserver(function (en) {
         if (en[0].isIntersecting) { preload(); po.disconnect(); }
       }, { rootMargin: "800px 0px" });
       po.observe(xsec);
-      var xo = new IntersectionObserver(function (en) {
-        if (en[0].isIntersecting) { xsec.classList.add("built"); xo.disconnect(); }
-      }, { threshold: 0.12 });
-      xo.observe(track);
-    } else { preload(); xsec.classList.add("built"); }
+    } else { preload(); }
   }
 
   /* ---- "how many outfits" work order ---- */
@@ -274,8 +266,10 @@
   /* ---- reviews rotator ---- */
   var revSec = $(".reviews-sec");
   if (revSec) {
-    var revs = $$(".rev", revSec), dots = $$(".rev-nav button", revSec), ri = 0, rt = null;
-    function showRev(i) {
+    var revs = $$(".rev", revSec), dots = $$(".rev-nav button", revSec), ri = 0, rt = null, manual = false;
+    var stage = $(".rev-stage", revSec);
+    function showRev(i, back) {
+      if (stage) stage.classList.toggle("back", !!back);
       ri = i;
       revs.forEach(function (r, k) { r.classList.toggle("on", k === i); r.setAttribute("aria-hidden", k === i ? "false" : "true"); });
       dots.forEach(function (d, k) {
@@ -285,9 +279,47 @@
       });
       var d = dots[i]; void d.offsetWidth; d.classList.add("on");
       clearTimeout(rt);
-      if (!reduce) rt = setTimeout(function () { showRev((ri + 1) % revs.length); }, 7000);
+      if (!reduce && !manual) rt = setTimeout(function () { showRev((ri + 1) % revs.length); }, 7000);
     }
-    dots.forEach(function (d, k) { d.addEventListener("click", function () { showRev(k); }); });
+    /* once someone taps or swipes, they drive it and the timer stops */
+    function takeOver() { manual = true; clearTimeout(rt); revSec.classList.add("manual"); }
+    dots.forEach(function (d, k) { d.addEventListener("click", function () { takeOver(); showRev(k, k < ri); }); });
+    /* swipe left or right on the review to move between them */
+    if (stage && revs.length > 1) {
+      var sx = 0, sy = 0, dx = 0, down = false, swiping = false, pid = null;
+      stage.addEventListener("pointerdown", function (e) {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        down = true; swiping = false; sx = e.clientX; sy = e.clientY; dx = 0; pid = e.pointerId;
+      });
+      stage.addEventListener("pointermove", function (e) {
+        if (!down || e.pointerId !== pid) return;
+        dx = e.clientX - sx;
+        var dy = e.clientY - sy;
+        if (!swiping) {
+          if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy)) return;
+          swiping = true; takeOver(); stage.classList.add("dragging");
+          try { stage.setPointerCapture(pid); } catch (err) {}
+        }
+        e.preventDefault();
+        var cur = revs[ri];
+        cur.style.transform = "translateX(" + dx + "px)";
+        cur.style.opacity = Math.max(0.35, 1 - Math.abs(dx) / 400);
+      });
+      function endSwipe() {
+        if (!down) return;
+        down = false;
+        if (!swiping) return;
+        swiping = false; stage.classList.remove("dragging");
+        var cur = revs[ri];
+        cur.style.transform = ""; cur.style.opacity = "";
+        var n = revs.length;
+        if (dx <= -50) showRev((ri + 1) % n, false);
+        else if (dx >= 50) showRev((ri - 1 + n) % n, true);
+      }
+      stage.addEventListener("pointerup", endSwipe);
+      stage.addEventListener("pointercancel", endSwipe);
+      stage.addEventListener("lostpointercapture", endSwipe);
+    }
     /* long reviews: clamped, Read more opens the full text and stops the rotation while it is open */
     $$(".rev-more", revSec).forEach(function (b) {
       var fig = b.closest(".rev"), q = $("blockquote", fig);
@@ -301,7 +333,7 @@
       });
     });
     revSec.addEventListener("mouseenter", function () { revSec.classList.add("paused"); clearTimeout(rt); });
-    revSec.addEventListener("mouseleave", function () { if ($(".rev.open", revSec)) return; revSec.classList.remove("paused"); showRev(ri); });
+    revSec.addEventListener("mouseleave", function () { if (manual || $(".rev.open", revSec)) return; revSec.classList.remove("paused"); showRev(ri); });
     showRev(0);
   }
 
