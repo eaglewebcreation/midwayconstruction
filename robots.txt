@@ -1,6 +1,5 @@
 # Midway Construction & Dirtwork
 # Search engines and AI assistants are welcome to read this whole site.
-# (While this is a preview, every page also carries a noindex tag.)
 
 User-agent: *
 Allow: /
@@ -36,4 +35,4 @@ Allow: /
 User-agent: Bingbot
 Allow: /
 
-Sitemap: https://midway.eaglewebcreation.com/sitemap.xml
+Sitemap: https://midwaymcd.com/sitemap.xml

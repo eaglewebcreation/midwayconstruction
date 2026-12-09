@@ -1,11 +1,10 @@
 # Midway Construction & Dirtwork
-# PREVIEW BUILD: the header below keeps every page out of search engines.
-# Remove the X-Robots-Tag line (and the robots meta tag in each page) when the real domain goes live.
-<IfModule mod_headers.c>
-  Header set X-Robots-Tag "noindex, nofollow"
-</IfModule>
+# Live at https://midwaymcd.com (indexable).
 
 RewriteEngine On
+# One address for search engines: https and no www
+RewriteCond %{HTTP_HOST} ^www\.midwaymcd\.com$ [NC]
+RewriteRule ^(.*)$ https://midwaymcd.com/$1 [R=301,L]
 RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !https
 RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
