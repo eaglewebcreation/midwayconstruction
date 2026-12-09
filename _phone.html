@@ -18,7 +18,7 @@ function build(ys) {
     if (z !== 1) { f.style.transform = "scale(" + z + ")"; f.style.transformOrigin = "0 0"; c.style.width = (w * z) + "px"; c.style.height = (h * z + 16) + "px"; }
     f.onload = function () {
       var d = f.contentDocument, s = d.createElement("style");
-      s.textContent = "html{scrollbar-width:none}::-webkit-scrollbar{display:none}.js .motion .rvl,.js .motion .b-pic img{opacity:1!important;transform:none!important;transition:none!important}";
+      s.textContent = "html{scrollbar-width:none}::-webkit-scrollbar{display:none}.reveal,.js .motion .rvl,.js .motion .b-pic img{opacity:1!important;transform:none!important;transition:none!important}";
       d.head.appendChild(s);
       setTimeout(function () { f.contentWindow.scrollTo(0, y); }, 400);
       setTimeout(function () { f.contentWindow.scrollTo(0, y + 1); }, 1200);
