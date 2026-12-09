@@ -288,8 +288,20 @@
       if (!reduce) rt = setTimeout(function () { showRev((ri + 1) % revs.length); }, 7000);
     }
     dots.forEach(function (d, k) { d.addEventListener("click", function () { showRev(k); }); });
+    /* long reviews: clamped, Read more opens the full text and stops the rotation while it is open */
+    $$(".rev-more", revSec).forEach(function (b) {
+      var fig = b.closest(".rev"), q = $("blockquote", fig);
+      b.addEventListener("click", function () {
+        var open = !fig.classList.contains("open");
+        fig.classList.toggle("open", open);
+        b.setAttribute("aria-expanded", open ? "true" : "false");
+        b.textContent = open ? "Show less" : "Read more";
+        clearTimeout(rt);
+        if (open) revSec.classList.add("paused"); else { revSec.classList.remove("paused"); showRev(ri); }
+      });
+    });
     revSec.addEventListener("mouseenter", function () { revSec.classList.add("paused"); clearTimeout(rt); });
-    revSec.addEventListener("mouseleave", function () { revSec.classList.remove("paused"); showRev(ri); });
+    revSec.addEventListener("mouseleave", function () { if ($(".rev.open", revSec)) return; revSec.classList.remove("paused"); showRev(ri); });
     showRev(0);
   }
 
