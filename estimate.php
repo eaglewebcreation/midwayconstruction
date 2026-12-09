@@ -59,7 +59,7 @@ $message = clean($_POST['message'] ?? '', 4000);
 
 $needLabels = [
     'excavation' => 'Excavation / dirtwork',
-    'utilities'  => 'Water, sewer, power',
+    'utilities'  => 'Water, sewer, utility trenching',
     'concrete'   => 'Foundation or concrete',
     'shop'       => 'Shop or building',
     'driveway'   => 'Road or driveway',
