@@ -433,7 +433,6 @@
       if (val("email")) d.append("_replyto", val("email"));
       d.append("_subject", "Estimate request: " + val("name"));
       d.append("_template", "table");
-      d.append("_captcha", "false");
       var ctrl = window.AbortController ? new AbortController() : null;
       return new Promise(function (done, fail) {
         var timer = setTimeout(function () { fail(new Error("slow")); if (ctrl) ctrl.abort(); }, WAIT_MS);
