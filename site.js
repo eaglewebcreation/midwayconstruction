@@ -433,10 +433,10 @@
       if (val("email")) d.append("_replyto", val("email"));
       d.append("_subject", "Estimate request: " + val("name"));
       d.append("_template", "table");
-      var ctrl = window.AbortController ? new AbortController() : null;
+      /* Never cancel a slow send: FormSubmit can take minutes to answer, and a cancelled one may never arrive. */
       return new Promise(function (done, fail) {
-        var timer = setTimeout(function () { fail(new Error("slow")); if (ctrl) ctrl.abort(); }, WAIT_MS);
-        fetch(FORMSUBMIT, { method: "POST", body: d, headers: { Accept: "application/json" }, signal: ctrl ? ctrl.signal : undefined })
+        var timer = setTimeout(function () { fail(new Error("slow")); }, WAIT_MS);
+        fetch(FORMSUBMIT, { method: "POST", body: d, headers: { Accept: "application/json" }, keepalive: true })
           .then(function (r) { return r.json(); })
           .then(function (j) { if (String(j.success) !== "true") throw new Error("not active"); done(); })
           .catch(fail)
