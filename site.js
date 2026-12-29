@@ -394,7 +394,11 @@
     });
   }
 
-  /* ---- estimate form: emails Pete through /estimate.php ---- */
+  /* ---- estimate form: emails Pete through FormSubmit ----
+     FormSubmit delivers nothing until Pete clicks the one-time "Activate Form" link it emails him,
+     and it answers success:"false" until then. While that is pending (or if FormSubmit is down or slow)
+     the request goes out through /estimate.php instead, so no request is lost.
+     Once Pete has activated it: drop sendBackup() and estimate.php, and point the form's action at FormSubmit. */
   var form = $("#estimate-form");
   if (form) {
     var note = $(".notice", form.parentNode), sendBtn = $('button[type="submit"]', form), btnText = sendBtn ? sendBtn.textContent : "";
@@ -406,6 +410,45 @@
       if (!ok) { var a = document.createElement("a"); a.href = "tel:+13072540578"; a.textContent = "Call or text 307-254-0578"; note.appendChild(a); }
       note.focus();
     };
+    var FORMSUBMIT = "https://formsubmit.co/ajax/pete.midway@gmail.com", WAIT_MS = 12000;
+    /* No more than 5 sends per visitor per hour */
+    var tooMany = function () {
+      try {
+        var now = Date.now(), hits = JSON.parse(localStorage.getItem("mcdEstimate") || "[]").filter(function (t) { return t > now - 3600000; });
+        if (hits.length >= 5) return true;
+        hits.push(now); localStorage.setItem("mcdEstimate", JSON.stringify(hits));
+      } catch (e) { /* storage blocked, skip the limit */ }
+      return false;
+    };
+    var sendFormSubmit = function () {
+      var val = function (n) { return form.elements[n].value.trim(); }, d = new FormData();
+      var needs = $$('input[name="needs[]"]:checked', form).map(function (c) { return c.parentNode.textContent.trim(); });
+      d.append("Name", val("name"));
+      d.append("Phone", val("phone"));
+      d.append("Email", val("email") || "(none given)");
+      d.append("Needs", needs.join(", ") || "(none ticked)");
+      d.append("Where", val("where") || "(not given)");
+      d.append("When", val("when") || "(not given)");
+      d.append("Job", val("message") || "(nothing written)");
+      if (val("email")) d.append("_replyto", val("email"));
+      d.append("_subject", "Estimate request: " + val("name"));
+      d.append("_template", "table");
+      d.append("_captcha", "false");
+      var ctrl = window.AbortController ? new AbortController() : null;
+      return new Promise(function (done, fail) {
+        var timer = setTimeout(function () { fail(new Error("slow")); if (ctrl) ctrl.abort(); }, WAIT_MS);
+        fetch(FORMSUBMIT, { method: "POST", body: d, headers: { Accept: "application/json" }, signal: ctrl ? ctrl.signal : undefined })
+          .then(function (r) { return r.json(); })
+          .then(function (j) { if (String(j.success) !== "true") throw new Error("not active"); done(); })
+          .catch(fail)
+          .then(function () { clearTimeout(timer); });
+      });
+    };
+    var sendBackup = function () {
+      return fetch("/estimate.php", { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
+        .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+        .then(function (d) { if (!d.ok) { var err = new Error("backup"); err.shown = d.message || "Sorry, that didn't go through."; throw err; } });
+    };
     try {
       var params = new URLSearchParams(location.search), q = params.get("needs");
       if (q) q.split(",").forEach(function (v) { var c = form.querySelector('input[name="needs[]"][value="' + v.replace(/[^a-z-]/g, "") + '"]'); if (c) c.checked = true; });
@@ -416,16 +459,18 @@
       e.preventDefault();
       var name = form.elements.name, phone = form.elements.phone;
       if (!name.value.trim() || !phone.value.trim()) { say(false, "Please add your name and phone number."); (name.value.trim() ? phone : name).focus(); return; }
-      if (tField) tField.value = Date.now() - loadedAt;
-      if (!window.fetch || !window.FormData) { form.submit(); return; }
+      var elapsed = Date.now() - loadedAt;
+      if (tField) tField.value = elapsed;
+      if (!window.fetch || !window.FormData || !window.Promise) { form.submit(); return; }
+      var thanks = function () { form.reset(); loadedAt = Date.now(); say(true, "Thanks, it's on its way to Pete. He'll get back to you soon."); };
+      if (form.elements.company.value || elapsed < 3000) { thanks(); return; } /* a bot: pretend it worked */
+      if (!/\d{3}.*\d{4}/.test(phone.value)) { say(false, "Please check the phone number."); return; }
+      if (!form.elements.email.validity.valid) { say(false, "Please check the email address, or leave it blank."); return; }
+      if (tooMany()) { say(false, "Too many requests."); return; }
       sendBtn.disabled = true; sendBtn.textContent = "Sending...";
-      fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
-        .then(function (r) { return r.json().catch(function () { return { ok: false, message: "Sorry, that didn't go through." }; }); })
-        .then(function (d) {
-          if (d.ok) { form.reset(); loadedAt = Date.now(); say(true, d.message); }
-          else say(false, d.message || "Sorry, that didn't go through.");
-        })
-        .catch(function () { say(false, "Sorry, that didn't go through. Check your connection."); })
+      sendFormSubmit().catch(sendBackup)
+        .then(thanks)
+        .catch(function (err) { say(false, err.shown || "Sorry, that didn't go through. Check your connection."); })
         .then(function () { sendBtn.disabled = false; sendBtn.textContent = btnText; });
     });
   }
